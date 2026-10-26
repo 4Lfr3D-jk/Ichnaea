@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ichnaea – paiement (test)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    #banner { position: fixed; bottom: 0; left: 0; right: 0; background: #222; color: #fff; padding: 1rem; }
+    #banner[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Paiement (page de test)</h1>
+  <p id="msg"></p>
+  <p><a href="/">Retour à l'accueil</a></p>
+
+  <div id="banner" role="dialog" aria-label="Consentement aux cookies">
+    <span>Ce site utilise des cookies de mesure et de publicité.</span>
+    <button id="accept" type="button">Accepter</button>
+    <button id="refuse" type="button">Refuser</button>
+  </div>
+
+  <script src="/tracker.js"></script>
+  <script>
+    // Cette page ne mesure QUE si le consentement est "granted" (comportement correct),
+    // au chargement si le choix a déjà été fait, sinon au moment du clic sur « Accepter ».
+    // Ainsi D2 et D3 sont indépendants de D1 et D4.
+    function measureCheckout() {
+      document.getElementById('msg').textContent = 'Commande de test T-1001 : 49,90 EUR.';
+
+      // DÉFAUT D3 : begin_checkout envoie "value" mais pas "currency" (cu manquant).
+      push({ event: 'begin_checkout', value: 49.9 });
+      sendGa4('begin_checkout', { 'epn.value': '49.9' });
+
+      // DÉFAUT D2 : l'événement purchase est envoyé deux fois avec le même transaction_id.
+      for (var i = 0; i < 2; i++) {
+        push({ event: 'purchase', transaction_id: 'T-1001', value: 49.9, currency: 'EUR' });
+        sendGa4('purchase', { cu: 'EUR', 'epn.value': '49.9', 'ep.transaction_id': 'T-1001' });
+      }
+    }
+
+    var banner = document.getElementById('banner');
+    var consent = getConsent();
+    if (consent) banner.hidden = true;
+    if (consent === 'granted') measureCheckout();
+    else document.getElementById('msg').textContent = 'Pas de consentement : aucune mesure sur cette page.';
+
+    document.getElementById('accept').addEventListener('click', function () {
+      setConsent('granted');
+      banner.hidden = true;
+      measureCheckout();
+    });
+
+    document.getElementById('refuse').addEventListener('click', function () {
+      setConsent('denied');
+      banner.hidden = true;
+    });
+  </script>
+</body>
+</html>

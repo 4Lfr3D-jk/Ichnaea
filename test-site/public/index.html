@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ichnaea – site de test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    #banner { position: fixed; bottom: 0; left: 0; right: 0; background: #222; color: #fff; padding: 1rem; }
+    #banner[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Site de test Ichnaea</h1>
+  <p>Cette page contient des défauts de tracking volontaires. Voir <code>EXPECTED_FINDINGS.md</code>.</p>
+  <p><a href="/checkout.html">Aller au paiement</a></p>
+
+  <div id="banner" role="dialog" aria-label="Consentement aux cookies">
+    <span>Ce site utilise des cookies de mesure et de publicité.</span>
+    <button id="accept" type="button">Accepter</button>
+    <button id="refuse" type="button">Refuser</button>
+  </div>
+
+  <script src="/tracker.js"></script>
+  <script>
+    // DÉFAUT D1 : la mesure GA4 part dès le chargement, avant tout choix de consentement.
+    push({ event: 'page_view' });
+    sendGa4('page_view', { dl: location.href });
+
+    // DÉFAUT D5 : une valeur contenant du HTML exécutable est poussée dans le dataLayer
+    // (comme un terme de recherche malveillant renvoyé tel quel). Elle n'est jamais injectée
+    // dans la page : c'est uniquement une donnée à échapper dans un rapport.
+    push({ event: 'search', search_term: '<script>alert("ichnaea-test")<\/script>' });
+
+    var banner = document.getElementById('banner');
+    if (getConsent()) banner.hidden = true;
+
+    document.getElementById('accept').addEventListener('click', function () {
+      setConsent('granted');
+      sendMeta('PageView'); // comportement normal : consentement donné
+      banner.hidden = true;
+    });
+
+    document.getElementById('refuse').addEventListener('click', function () {
+      setConsent('denied');
+      // DÉFAUT D4 : une requête Meta part alors que l'utilisateur vient de refuser.
+      sendMeta('PageView');
+      banner.hidden = true;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "site": "test-site",
+  "baseUrl": "http://127.0.0.1:4173",
+  "note": "Le moteur doit produire exactement ces constats sur ce site : ni plus (faux positifs), ni moins (faux négatifs).",
+  "findings": [
+    {
+      "id": "D1",
+      "rule": "tracking-before-consent",
+      "page": "/",
+      "title": "GA4 page_view sent before any consent choice",
+      "scenario": "load without interacting with the banner",
+      "classification": "fait",
+      "severity": "high",
+      "evidence": { "request": "/g/collect", "params": { "en": "page_view" } }
+    },
+    {
+      "id": "D2",
+      "rule": "duplicate-transaction",
+      "page": "/checkout.html",
+      "title": "GA4 purchase event sent twice with the same transaction_id",
+      "scenario": "accept consent on the checkout page",
+      "classification": "fait",
+      "severity": "high",
+      "evidence": { "request": "/g/collect", "params": { "en": "purchase", "ep.transaction_id": "T-1001" }, "count": 2 }
+    },
+    {
+      "id": "D3",
+      "rule": "missing-ecommerce-param",
+      "page": "/checkout.html",
+      "title": "begin_checkout sent with value but without currency (cu)",
+      "scenario": "accept consent on the checkout page",
+      "classification": "fait",
+      "severity": "medium",
+      "evidence": { "request": "/g/collect", "params": { "en": "begin_checkout" }, "missingParam": "cu" }
+    },
+    {
+      "id": "D4",
+      "rule": "tracking-after-refusal",
+      "page": "/",
+      "title": "Meta request sent right after the user refused consent",
+      "scenario": "click the refuse button",
+      "classification": "fait",
+      "severity": "high",
+      "evidence": { "request": "/tr/", "params": { "ev": "PageView" }, "afterAction": "refuse" }
+    },
+    {
+      "id": "D5",
+      "rule": "html-in-datalayer",
+      "page": "/",
+      "title": "HTML script markup present in a dataLayer value",
+      "scenario": "read window.dataLayer",
+      "classification": "fait",
+      "severity": "low",
+      "evidence": { "dataLayerKey": "search_term", "value": "<script>alert(\"ichnaea-test\")</script>" }
+    }
+  ]
+}
