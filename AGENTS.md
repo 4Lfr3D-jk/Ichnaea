@@ -1,4 +1,4 @@
-# AGENTS.md — instructions for AI assistants
+# AGENTS.md instructions for AI assistants
 
 This file tells AI coding assistants (Claude Code, Cursor, Codex, etc.) how to use and modify
 Ichnaea safely. Human documentation: [README.md](README.md) · [README.fr.md](README.fr.md).
