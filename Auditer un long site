@@ -1,0 +1,86 @@
+Auditer un grand site avec Ichnaea
+
+Pour auditer vos propres sites ou ceux de vos clients, dans le cadre d'une mission.
+
+À quoi sert ce guide
+Ichnaea audite 3 pages au maximum par lancement, chaque page de façon indépendante.
+Un site de plusieurs centaines de pages repose sur quelques modèles de pages : accueil, catégorie, fiche produit, article, formulaire, etc.
+Le bandeau cookies et les tags viennent surtout de ces modèles et du gestionnaire de balises, pas de chaque page.
+La méthode : tester les modèles, pas chaque URL. Le résultat est un échantillon fiable, pas un audit exhaustif.
+Le principe
+
+L'IA propose, vous validez, un script fusionne, l'IA explique.
+
+Les constats viennent uniquement des règles d'Ichnaea. L'IA ne les ajoute pas, ne les retire pas et ne les reclasse pas.
+
+Avant de commencer
+Ichnaea installé (voir le démarrage rapide du README).
+Une IA qui peut utiliser un terminal : Claude Code, Cursor, etc.
+L'autorisation d'auditer le site.
+Un dossier de travail séparé, par exemple audit-nom-du-site/, pour l'Excel, le script et le journal. Rien ne s'écrit dans le dossier d'Ichnaea, sauf ses rapports.
+
+Test préalable, une seule fois : lancez deux petits audits du même site le même jour. Vérifiez dans ichnaea-reports/ que le deuxième dossier n'a pas remplacé le premier. Si c'est le cas, renommez chaque dossier juste après chaque bloc (l'étape 4 le prévoit).
+
+Tester l'outil sans client
+Site de test fourni : npm run audit -- --test-site
+Ou 1 à 3 pages publiques d'un site tiers, sans diffuser les résultats.
+Les étapes
+1. Repérer les pages
+L'IA lit le sitemap du site (/sitemap.xml, ou celui indiqué dans /robots.txt).
+Vous complétez à la main ce que le sitemap oublie souvent :
+landing pages de campagnes publicitaires ;
+page de remerciement après un formulaire ou un achat ;
+formulaires (contact, devis, inscription).
+2. Proposer l'échantillon
+L'IA regroupe les URL par modèle de page.
+Elle propose 2 pages par modèle : une page typique et une page particulière (promo, gros contenu, page récente).
+Elle remplit un fichier echantillon.xlsx avec les colonnes : Modèle, URL, Pourquoi cette page, Validée.
+3. Valider
+Vous relisez la liste. Beaucoup de sites ont des URL qui ne disent pas le type de page : corrigez le regroupement si besoin.
+Une fois validée, la liste est figée. L'IA ne la modifie plus.
+4. Lancer les audits
+Par blocs de 3 URL : npm run audit -- url1 url2 url3
+Le même jour, avec quelques minutes entre chaque bloc.
+Après chaque bloc, le dossier de rapport est renommé bloc-01, bloc-02, etc.
+Un journal note pour chaque bloc : URL, heure, résultat.
+Si le site renvoie une erreur 403 ou si un audit est incomplet : on le note, on ne contourne rien.
+5. Fusionner
+Par un script, pas par l'IA. L'IA écrit une seule fois un script qui lit tous les report.json et produit synthese.xlsx.
+Le script ne fait que regrouper. Même entrée, même sortie.
+Contenu de synthese.xlsx :
+un onglet par règle : gravité, classification, page, modèle ;
+un onglet décompte : pages prévues, pages testées complètement, pages invérifiables.
+6. Expliquer
+L'IA lit synthese.xlsx (pas les rapports bruts).
+Elle rédige une synthèse courte, les priorités, puis un ticket développeur par constat grave.
+Prompt à copier
+
+Ouvrez le dossier d'Ichnaea dans votre IA, remplacez les crochets, puis collez :
+
+Tu m'aides à auditer le site [URL] avec Ichnaea, installé dans le dossier courant. J'ai l'autorisation d'auditer ce site.
+
+Règles :
+- Tu ne modifies aucun fichier d'Ichnaea. Tes fichiers (Excel, script, journal) vont dans le dossier [audit-nom-du-site].
+- Les constats viennent uniquement des rapports d'Ichnaea. Tu n'en ajoutes, n'en retires et n'en reclasses aucun.
+- Si le site bloque (erreur 403) ou si un audit est incomplet, tu le notes et tu ne contournes rien.
+- À chaque étape marquée STOP, tu t'arrêtes et tu attends ma validation.
+
+Étapes :
+1. Lis le sitemap du site (sitemap.xml ou celui indiqué dans robots.txt) et regroupe les URL par modèle de page.
+2. Propose 2 pages par modèle dans echantillon.xlsx, colonnes : Modèle, URL, Pourquoi cette page, Validée. Ajoute ces pages que le sitemap peut oublier : [landing pages, page de remerciement, formulaires]. STOP.
+3. Avec la liste validée uniquement, lance les audits par blocs de 3 URL avec npm run audit, en laissant quelques minutes entre chaque bloc. Après chaque bloc, renomme le dossier de rapport en bloc-01, bloc-02, etc. Tiens un journal : bloc, URL, heure, résultat.
+4. Écris un script qui lit tous les report.json et produit synthese.xlsx : un onglet par règle (gravité, classification, page, modèle) et un onglet décompte (pages prévues, testées complètement, invérifiables). Le script ne fait que regrouper. Montre-moi le script et son résultat. STOP.
+5. À partir de synthese.xlsx uniquement, rédige une synthèse courte : constats par gravité, modèles touchés, limites de l'échantillon. Puis un ticket développeur par constat grave.
+Contrôle qualité
+Comparez les pages prévues et les pages réellement testées (onglet décompte).
+Un constat sur une page : vérifiez à la main les autres pages du même modèle.
+Vérifiez chaque constat manuellement avant de le transmettre.
+Ce qu'on écrit dans le livrable
+« Échantillon de N pages couvrant M modèles, audité le [date]. »
+Jamais « audit exhaustif ».
+Jamais « non conforme » ou « illégal » : ce sont des constats techniques, pas un avis juridique.
+Hors périmètre
+Panier, paiement, espace client : ces pages demandent une session, et Ichnaea ne teste pas les parcours.
+Tracking côté serveur (Meta CAPI, GTM server-side).
+Variantes par pays, tests A/B, visiteurs connectés.
+Tout avis juridique.
