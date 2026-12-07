@@ -1,6 +1,6 @@
 # Ichnaea
 
-**External audit of marketing tracking and consent** — GA4, Meta Pixel, Google Ads and consent banners (CMP).
+**External audit of marketing tracking and consent**: GA4, Meta Pixel, Google Ads and consent banners (CMP).
 
 [Version française](README.fr.md)
 
@@ -13,7 +13,7 @@ observations into a report of technical findings.
 
 ## Quick start (no coding needed)
 
-1. Install **Node.js** (free) from [nodejs.org](https://nodejs.org) — choose the “LTS” version.
+1. Install **Node.js** (free) from [nodejs.org](https://nodejs.org). Choose the “LTS” version.
 2. On this GitHub page, click **Code → Download ZIP**, then unzip the folder.
 3. Open the **Terminal** (macOS: Terminal app; Windows: PowerShell) in that folder and run, once:
    ```bash
@@ -84,12 +84,12 @@ npm run audit -- --visible https://www.your-site.com/
 
 Reports are written locally to `./ichnaea-reports/<host>-<date>/`:
 
-- `report.html` — human-readable report, self-contained
-- `report.json` — capture and findings (`ichnaea-report/1` schema)
+- `report.html`: human-readable report, self-contained
+- `report.json`: capture and findings (`ichnaea-report/1` schema)
 
 ## Using Ichnaea with AI
 
-**Option 1 — let an AI assistant run everything.** Open the Ichnaea folder in an AI assistant that
+**Option 1: let an AI assistant run everything.** Open the Ichnaea folder in an AI assistant that
 can use a terminal (for example Claude Code or Cursor) and write, in plain words:
 
 > Install this tool, audit https://www.your-site.com/ and explain the results to me simply.
@@ -99,7 +99,7 @@ The assistant installs Ichnaea, runs the audit, reads `report.json` and answers 
 > Which issues are the most serious? · Write a ticket for our developer about issue 1. ·
 > Is our tracking still sending data after a refusal?
 
-**Option 2 — from a normal chat, with the MCP server (Claude Desktop, Cursor…).** After the
+**Option 2: from a normal chat, with the MCP server (Claude Desktop, Cursor…).** After the
 installation (steps 1–3 of the quick start):
 
 1. In the Ichnaea folder, run `npm run mcp:config`. It prints a configuration block with the right
@@ -111,7 +111,7 @@ installation (steps 1–3 of the quick start):
 Reports are saved in the `ichnaea-reports` folder of your home directory. The MCP server runs on
 your computer: it works in desktop apps, not in a browser chat on claude.ai.
 
-**Option 3 — only explain a report.** After an audit, drop `report.json` into any AI chat and ask
+**Option 3: only explain a report.** After an audit, drop `report.json` into any AI chat and ask
 “explain this report to me”.
 
 - **The AI explains, it never decides.** Findings come only from Ichnaea's deterministic rules; the
@@ -177,7 +177,7 @@ five and nothing else.
 
 ## License
 
-MIT © 2026 HMI — see [LICENSE](LICENSE).
+MIT © 2026 HMI. See [LICENSE](LICENSE).
 
 Third-party: `@duckduckgo/autoconsent` is used unmodified under the
 [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
