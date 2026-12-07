@@ -1,0 +1,86 @@
+Auditing a large website with Ichnaea
+
+For auditing your own websites or your clients' websites, as part of an engagement.
+
+What this guide is for
+Ichnaea audits 3 pages at most per run, each page independently.
+A website with hundreds of pages is built on a few page templates: home, category, product page, article, form, etc.
+The consent banner and the tags mostly come from these templates and from the tag manager, not from each individual page.
+The method: test the templates, not every URL. The result is a reliable sample, not an exhaustive audit.
+The principle
+
+The AI proposes, you validate, a script merges, the AI explains.
+
+Findings come only from Ichnaea's rules. The AI never adds, removes or reclassifies them.
+
+Before you start
+Ichnaea installed (see the Quick start in the README).
+An AI assistant that can use a terminal: Claude Code, Cursor, etc.
+Permission to audit the website.
+A separate working folder, for example audit-site-name/, for the Excel file, the script and the log. Nothing is written in the Ichnaea folder except its reports.
+
+One-time check: run two small audits of the same site on the same day. Check in ichnaea-reports/ that the second folder did not replace the first one. If it did, rename each folder right after each batch (step 4 covers this).
+
+Trying the tool without a client
+Bundled test site: npm run audit -- --test-site
+Or 1 to 3 public pages of a third-party site, without sharing the results.
+Steps
+1. Find the pages
+The AI reads the site's sitemap (/sitemap.xml, or the one listed in /robots.txt).
+You manually add what sitemaps often miss:
+ad campaign landing pages;
+thank-you page after a form or a purchase;
+forms (contact, quote request, sign-up).
+2. Propose the sample
+The AI groups URLs by page template.
+It proposes 2 pages per template: a typical page and an unusual one (promotion, long content, recent page).
+It fills in a sample.xlsx file with the columns: Template, URL, Why this page, Validated.
+3. Validate
+You review the list. Many sites have URLs that do not reveal the page type: fix the grouping if needed.
+Once validated, the list is frozen. The AI no longer changes it.
+4. Run the audits
+In batches of 3 URLs: npm run audit -- url1 url2 url3
+On the same day, with a few minutes between batches.
+After each batch, the report folder is renamed batch-01, batch-02, etc.
+A log records for each batch: URLs, time, result.
+If the site returns a 403 error or an audit is incomplete: log it, never work around it.
+5. Merge
+With a script, not with the AI. The AI writes, once, a script that reads every report.json and produces summary.xlsx.
+The script only groups. Same input, same output.
+Contents of summary.xlsx:
+one tab per rule: severity, classification, page, template;
+one count tab: planned pages, fully tested pages, unverifiable pages.
+6. Explain
+The AI reads summary.xlsx (not the raw reports).
+It writes a short summary, the priorities, then one developer ticket per serious finding.
+Prompt to copy
+
+Open the Ichnaea folder in your AI assistant, replace the brackets, then paste:
+
+Help me audit the website [URL] with Ichnaea, installed in the current folder. I am allowed to audit this website.
+
+Rules:
+- Do not modify any Ichnaea file. Your files (Excel, script, log) go in the folder [audit-site-name].
+- Findings come only from Ichnaea's reports. Do not add, remove or reclassify any of them.
+- If the site blocks you (403 error) or an audit is incomplete, log it and do not work around anything.
+- At each step marked STOP, stop and wait for my approval.
+
+Steps:
+1. Read the site's sitemap (sitemap.xml or the one listed in robots.txt) and group the URLs by page template.
+2. Propose 2 pages per template in sample.xlsx, columns: Template, URL, Why this page, Validated. Add these pages that the sitemap may miss: [landing pages, thank-you page, forms]. STOP.
+3. Using the validated list only, run the audits in batches of 3 URLs with npm run audit, leaving a few minutes between batches. After each batch, rename the report folder to batch-01, batch-02, etc. Keep a log: batch, URLs, time, result.
+4. Write a script that reads every report.json and produces summary.xlsx: one tab per rule (severity, classification, page, template) and one count tab (planned pages, fully tested, unverifiable). The script only groups. Show me the script and its output. STOP.
+5. Using summary.xlsx only, write a short summary: findings by severity, affected templates, limits of the sample. Then one developer ticket per serious finding.
+Quality check
+Compare planned pages with pages actually tested (count tab).
+A finding on one page: manually check the other pages of the same template.
+Verify each finding manually before sharing it.
+What to write in the deliverable
+"Sample of N pages covering M templates, audited on [date]."
+Never "exhaustive audit".
+Never "non-compliant" or "illegal": these are technical findings, not legal advice.
+Out of scope
+Cart, checkout, customer account: these pages require a session, and Ichnaea does not test journeys.
+Server-side tracking (Meta CAPI, server-side GTM).
+Country variants, A/B tests, logged-in visitors.
+Any legal opinion.
